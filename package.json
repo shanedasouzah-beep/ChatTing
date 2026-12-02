@@ -1,0 +1,9 @@
+{
+  "name": "chatting",
+  "version": "1.0.0",
+  "description": "Online real-time chatroom with public and password-locked rooms",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

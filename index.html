@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatTing — Online Chatroom</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Chatrooms and settings">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-name">ChatTing</span>
+          <span class="offline-badge online" id="connectionBadge" title="Connected to server">Online</span>
+        </div>
+        <button class="icon-btn mobile-close-btn" id="closeSidebarBtn" title="Close sidebar" aria-label="Close sidebar">
+          ✕
+        </button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-header">
+          <span>Rooms</span>
+        </div>
+        <div class="room-actions-row">
+          <button class="sidebar-action-btn primary" id="addRoomBtn" title="Create a public or password-locked room">
+            + Add room
+          </button>
+          <button class="sidebar-action-btn" id="joinRoomBtn" title="Browse, search, and join rooms">
+            Join room
+          </button>
+        </div>
+        <ul class="room-list" id="roomList" role="listbox" aria-label="Joined rooms"></ul>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-header">
+          <span>Your Profile</span>
+        </div>
+        <div class="profile-card">
+          <div class="profile-avatar-row">
+            <button
+              type="button"
+              class="profile-avatar-btn"
+              id="changeAvatarBtn"
+              title="Change profile picture"
+              aria-label="Change profile picture"
+            >
+              <span class="profile-avatar-preview" id="profileAvatarPreview"></span>
+            </button>
+            <div class="profile-name-wrap">
+              <div class="username-input-row">
+                <input
+                  type="text"
+                  id="usernameInput"
+                  class="username-input"
+                  placeholder="Enter your name..."
+                  maxlength="32"
+                  aria-label="Your display name"
+                />
+                <button
+                  type="button"
+                  class="icon-btn small"
+                  id="randomizeNameBtn"
+                  title="Generate random username"
+                  aria-label="Generate random username"
+                >
+                  🎲
+                </button>
+              </div>
+              <button type="button" class="link-btn" id="openAvatarPickerBtn">Change profile picture</button>
+            </div>
+          </div>
+
+          <div class="avatar-picker hidden" id="avatarPicker">
+            <div class="avatar-presets" id="avatarPresets">
+              <button type="button" class="avatar-preset-btn" data-emoji="🦊" data-bg="#ea580c">🦊</button>
+              <button type="button" class="avatar-preset-btn" data-emoji="🐼" data-bg="#475569">🐼</button>
+              <button type="button" class="avatar-preset-btn" data-emoji="🐸" data-bg="#16a34a">🐸</button>
+              <button type="button" class="avatar-preset-btn" data-emoji="🐙" data-bg="#9333ea">🐙</button>
+              <button type="button" class="avatar-preset-btn" data-emoji="🤖" data-bg="#2563eb">🤖</button>
+              <button type="button" class="avatar-preset-btn" data-emoji="🚀" data-bg="#db2777">🚀</button>
+            </div>
+            <div class="avatar-picker-actions">
+              <input type="file" id="avatarFileInput" accept="image/*" hidden />
+              <button type="button" class="sidebar-action-btn" id="uploadAvatarBtn">Upload image</button>
+              <button type="button" class="sidebar-action-btn" id="resetAvatarBtn">Initials</button>
+            </div>
+          </div>
+        </div>
+        <p class="helper-text">New random username on every visit. Changeable anytime.</p>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-header">
+          <span>Settings &amp; Safety</span>
+        </div>
+        <div class="settings-stack">
+          <button
+            type="button"
+            class="sidebar-action-btn owner-btn"
+            id="blockedUsersBtn"
+            title="Manage blocked users"
+          >
+            🚫 Blocked Users (<span id="blockedCountBadge">0</span>)
+          </button>
+          <button
+            type="button"
+            class="sidebar-action-btn owner-btn"
+            id="ownerOnlyBtn"
+            title="Owner controls (passcode required)"
+          >
+            🛡️ Owner Only
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="status-line">
+          <span class="status-indicator" id="statusIndicator"></span>
+          <span id="connectionStatusText">Connecting...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="chat-main">
+      <!-- Top Header -->
+      <header class="chat-header">
+        <div class="header-left">
+          <button class="icon-btn mobile-menu-btn" id="openSidebarBtn" title="Open sidebar" aria-label="Open sidebar">
+            ☰
+          </button>
+          <div>
+            <h1 class="room-title" id="currentRoomTitle"># general</h1>
+            <p class="room-subtitle" id="currentRoomSubtitle">Offline workspace • Messages saved locally</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="search-box" id="searchBox">
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="Search messages..."
+              aria-label="Search messages"
+            />
+          </div>
+          <button class="action-btn" id="searchToggleBtn" title="Search messages (Ctrl+K)" aria-label="Toggle search">
+            <span class="btn-icon">🔍</span>
+            <span class="btn-label">Search</span>
+          </button>
+          <button class="action-btn" id="exportBtn" title="Export chat as Markdown" aria-label="Export chat">
+            <span class="btn-icon">⬇</span>
+            <span class="btn-label">Export</span>
+          </button>
+          <button class="action-btn danger" id="clearBtn" title="Clear messages in this room" aria-label="Clear chat">
+            <span class="btn-icon">🗑</span>
+            <span class="btn-label">Clear</span>
+          </button>
+          <button class="icon-btn" id="themeToggleBtn" title="Toggle Light/Dark theme" aria-label="Toggle theme">
+            ☀
+          </button>
+        </div>
+      </header>
+
+      <!-- Messages Feed -->
+      <section class="messages-wrapper" aria-label="Message history">
+        <div class="messages-list" id="messagesList" role="log" aria-live="polite"></div>
+
+        <button class="scroll-bottom-btn hidden" id="scrollBottomBtn" title="Jump to latest messages">
+          ↓ Jump to latest
+        </button>
+      </section>
+
+      <!-- Reply / Attachment Preview Banner -->
+      <div class="composer-banners" id="composerBanners">
+        <div class="reply-banner hidden" id="replyBanner">
+          <div class="reply-banner-content">
+            <span class="reply-label">Replying to <strong id="replyTargetAuthor"></strong>:</span>
+            <span class="reply-snippet" id="replyTargetText"></span>
+          </div>
+          <button class="icon-btn small" id="cancelReplyBtn" title="Cancel reply" aria-label="Cancel reply">✕</button>
+        </div>
+
+        <div class="attachment-banner hidden" id="attachmentBanner">
+          <div class="attachment-info">
+            <span>📎</span>
+            <span id="attachmentName"></span>
+          </div>
+          <button class="icon-btn small" id="removeAttachmentBtn" title="Remove attachment" aria-label="Remove attachment">✕</button>
+        </div>
+      </div>
+
+      <!-- Message Composer -->
+      <footer class="composer">
+        <div class="composer-toolbar">
+          <input type="file" id="fileInput" hidden />
+          <button class="icon-btn" id="attachBtn" title="Attach file or image (offline)" aria-label="Attach file">
+            📎
+          </button>
+
+          <div class="emoji-wrapper">
+            <button class="icon-btn" id="emojiBtn" title="Insert emoji" aria-label="Insert emoji">
+              😊
+            </button>
+            <div class="emoji-popover hidden" id="emojiPopover" role="menu" aria-label="Emoji picker">
+              <button type="button" class="emoji-item">👍</button>
+              <button type="button" class="emoji-item">❤️</button>
+              <button type="button" class="emoji-item">😂</button>
+              <button type="button" class="emoji-item">🎉</button>
+              <button type="button" class="emoji-item">🔥</button>
+              <button type="button" class="emoji-item">👀</button>
+              <button type="button" class="emoji-item">🚀</button>
+              <button type="button" class="emoji-item">💡</button>
+              <button type="button" class="emoji-item">✅</button>
+              <button type="button" class="emoji-item">🤔</button>
+            </div>
+          </div>
+
+          <button class="icon-btn" id="codeBtn" title="Insert code block" aria-label="Insert code block">
+            &lt;/&gt;
+          </button>
+        </div>
+
+        <textarea
+          id="messageInput"
+          rows="1"
+          placeholder="Message #general... (Enter to send, Shift+Enter for new line)"
+          aria-label="Message input"
+        ></textarea>
+
+        <button class="send-btn" id="sendBtn" title="Send message" aria-label="Send message">
+          <span>Send</span>
+          <span class="send-arrow">➤</span>
+        </button>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Add Room Modal -->
+  <div class="modal-backdrop hidden" id="addRoomModal" role="dialog" aria-modal="true" aria-labelledby="addRoomModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="addRoomModalTitle">Add Room</h2>
+        <button class="icon-btn small" id="closeAddRoomBtn" aria-label="Close modal">✕</button>
+      </div>
+      <form id="addRoomForm" class="modal-body">
+        <div class="form-group">
+          <label for="newRoomNameInput">Room Name</label>
+          <input
+            type="text"
+            id="newRoomNameInput"
+            placeholder="e.g. project-alpha"
+            required
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="newRoomDescInput">Description <span class="muted">(optional)</span></label>
+          <input
+            type="text"
+            id="newRoomDescInput"
+            placeholder="What is this room about?"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Room Privacy</label>
+          <div class="privacy-toggle" role="radiogroup" aria-label="Room privacy">
+            <label class="privacy-option">
+              <input type="radio" name="roomPrivacy" value="public" checked />
+              <span>🌐 Public</span>
+            </label>
+            <label class="privacy-option">
+              <input type="radio" name="roomPrivacy" value="private" />
+              <span>🔒 Password-locked</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group hidden" id="newRoomPasswordGroup">
+          <label for="newRoomPasswordInput">Room Password</label>
+          <input
+            type="password"
+            id="newRoomPasswordInput"
+            placeholder="Enter a password to lock this room"
+            autocomplete="new-password"
+          />
+        </div>
+
+        <p class="form-error hidden" id="addRoomError"></p>
+
+        <div class="modal-footer">
+          <button type="button" class="action-btn" id="cancelAddRoomBtn">Cancel</button>
+          <button type="submit" class="send-btn">Create Room</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Join Room Modal -->
+  <div class="modal-backdrop hidden" id="joinRoomModal" role="dialog" aria-modal="true" aria-labelledby="joinRoomModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="joinRoomModalTitle">Join a Room</h2>
+        <button class="icon-btn small" id="closeJoinRoomBtn" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="join-controls">
+          <input
+            type="search"
+            id="joinRoomSearch"
+            placeholder="Search all public & private rooms..."
+            aria-label="Search rooms"
+          />
+          <div class="filter-pills" id="joinRoomFilters" role="tablist" aria-label="Filter rooms">
+            <button type="button" class="filter-pill active" data-filter="all">All</button>
+            <button type="button" class="filter-pill" data-filter="public">Public</button>
+            <button type="button" class="filter-pill" data-filter="private">Private 🔒</button>
+            <button type="button" class="filter-pill" data-filter="joined">Joined</button>
+          </div>
+        </div>
+
+        <div class="join-room-list" id="joinRoomList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Blocked Users Modal -->
+  <div class="modal-backdrop hidden" id="blockedModal" role="dialog" aria-modal="true" aria-labelledby="blockedModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="blockedModalTitle">🚫 Blocked Users</h2>
+        <button class="icon-btn small" id="closeBlockedModalBtn" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="helper-text">Messages from blocked users are hidden from your screen.</p>
+        <div class="owner-users-list" id="blockedUsersList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Message Modal -->
+  <div class="modal-backdrop hidden" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="reportModalTitle">🚩 Report Message</h2>
+        <button class="icon-btn small" id="closeReportModalBtn" aria-label="Close modal">✕</button>
+      </div>
+      <form id="reportForm" class="modal-body">
+        <div class="report-preview" id="reportPreview"></div>
+        <div class="form-group">
+          <label for="reportReasonSelect">Reason</label>
+          <select id="reportReasonSelect" class="form-select">
+            <option value="Spam or flooding">Spam or flooding</option>
+            <option value="Harassment or abuse">Harassment or abuse</option>
+            <option value="Inappropriate content">Inappropriate content</option>
+            <option value="Impersonation">Impersonation</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="reportDetailsInput">Additional details <span class="muted">(optional)</span></label>
+          <textarea
+            id="reportDetailsInput"
+            rows="3"
+            class="form-textarea"
+            placeholder="Describe what happened..."
+          ></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="action-btn" id="cancelReportBtn">Cancel</button>
+          <button type="submit" class="action-btn danger">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Owner Only Modal -->
+  <div class="modal-backdrop hidden" id="ownerModal" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="ownerModalTitle">🛡️ Owner Only</h2>
+        <button class="icon-btn small" id="closeOwnerModalBtn" aria-label="Close modal">✕</button>
+      </div>
+
+      <!-- Passcode Gate -->
+      <form id="ownerPasscodeForm" class="modal-body">
+        <div class="form-group">
+          <label for="ownerPasscodeInput">Enter Owner Passcode</label>
+          <input
+            type="password"
+            id="ownerPasscodeInput"
+            placeholder="Passcode required..."
+            required
+            autocomplete="off"
+          />
+        </div>
+        <p class="form-error hidden" id="ownerPasscodeError"></p>
+        <div class="modal-footer">
+          <button type="button" class="action-btn" id="cancelOwnerBtn">Cancel</button>
+          <button type="submit" class="send-btn">Unlock</button>
+        </div>
+      </form>
+
+      <!-- Owner Dashboard Tabs -->
+      <div id="ownerPanel" class="modal-body hidden">
+        <div class="filter-pills" id="ownerTabs" role="tablist">
+          <button type="button" class="filter-pill active" data-owner-tab="users">
+            Active Users (<span id="ownerUserCount">0</span>)
+          </button>
+          <button type="button" class="filter-pill" data-owner-tab="reports">
+            Reports (<span id="ownerReportCount">0</span>)
+          </button>
+          <button type="button" class="filter-pill" data-owner-tab="logs">
+            Chat Logs
+          </button>
+        </div>
+
+        <!-- Tab: Active Users -->
+        <div id="ownerTabUsers" class="owner-tab-pane">
+          <div class="owner-users-list" id="ownerUsersList"></div>
+        </div>
+
+        <!-- Tab: Reports -->
+        <div id="ownerTabReports" class="owner-tab-pane hidden">
+          <div class="owner-tab-toolbar">
+            <span class="helper-text">Submitted user &amp; message reports</span>
+            <button type="button" class="action-btn danger" id="clearAllReportsBtn">Clear All</button>
+          </div>
+          <div class="owner-users-list" id="ownerReportsList"></div>
+        </div>
+
+        <!-- Tab: Chat Logs -->
+        <div id="ownerTabLogs" class="owner-tab-pane hidden">
+          <div class="owner-logs-controls">
+            <select id="ownerLogRoomSelect" class="form-select" aria-label="Filter logs by room"></select>
+            <input
+              type="search"
+              id="ownerLogSearch"
+              class="username-input"
+              placeholder="Search logs by user or text..."
+              aria-label="Search chat logs"
+            />
+            <button type="button" class="action-btn" id="refreshOwnerLogsBtn">↻ Refresh</button>
+          </div>
+          <div class="owner-logs-list" id="ownerLogsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kicked Overlay -->
+  <div class="kicked-overlay hidden" id="kickedOverlay" role="alertdialog" aria-modal="true">
+    <div class="kicked-card">
+      <h2>Disconnected</h2>
+      <p id="kickedReasonText">You have been kicked off the site by the owner.</p>
+      <button type="button" class="send-btn" onclick="location.reload()">Rejoin as New Session</button>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
